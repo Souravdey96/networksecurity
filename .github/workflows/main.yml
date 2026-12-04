@@ -28,4 +28,59 @@ jobs:
         file: ./Dockerfile
         push: true
         tags: ${{ secrets.DOCKER_HUB_USERNAME }}/networksecurity:latest
+
+  deploy-to-huggingface:
+    needs: build-and-push-docker-image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install huggingface_hub
+        run: pip install --no-cache-dir huggingface_hub
+      - name: Deploy to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - << 'EOF'
+          import os
+          from huggingface_hub import HfApi
+
+          header = (
+              "---\n"
+              "title: Network Security\n"
+              "emoji: 🛡️\n"
+              "colorFrom: blue\n"
+              "colorTo: indigo\n"
+              "sdk: gradio\n"
+              "app_file: gradio_app.py\n"
+              "---\n\n"
+          )
+          with open("README.md", "r", encoding="utf-8") as f:
+              content = f.read()
+          if not content.startswith("---"):
+              with open("README.md", "w", encoding="utf-8") as f:
+                  f.write(header + content)
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          api.upload_folder(
+              folder_path=".",
+              repo_id="souravdeyspamtest/networksecurity",
+              repo_type="space",
+              ignore_patterns=[
+                  ".git/**",
+                  ".github/**",
+                  "Artifacts/**",
+                  "logs/**",
+                  "mlruns/**",
+                  "mlflow.db",
+                  "venv/**",
+                  "__pycache__/**",
+                  "*.pyc",
+              ],
+          )
+          EOF
     

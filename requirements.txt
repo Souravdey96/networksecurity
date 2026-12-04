@@ -9,6 +9,10 @@ pyaml
 dagshub
 fastapi
 uvicorn
+python-multipart
+jinja2
+gradio
+huggingface_hub
 
 
 
