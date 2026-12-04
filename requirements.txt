@@ -12,6 +12,7 @@ uvicorn
 python-multipart
 jinja2
 gradio
+spaces
 huggingface_hub
 
 

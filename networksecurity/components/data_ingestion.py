@@ -1,4 +1,3 @@
-from push_data import MONGO_DB_URL
 from networksecurity.exception.exception import NetworkSecurityException
 from networksecurity.logging.logger import logging
 

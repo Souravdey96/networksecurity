@@ -2,6 +2,7 @@ import os
 import sys
 import pandas as pd
 import gradio as gr
+import spaces
 
 from networksecurity.exception.exception import NetworkSecurityException
 from networksecurity.pipeline.training_pipeline import TrainingPipeline
@@ -9,6 +10,7 @@ from networksecurity.utils.main_utils.utils import load_object
 from networksecurity.utils.ml_utils.model.estimator import NetworkModel
 
 
+@spaces.GPU
 def predict_csv(file_obj):
     try:
         if file_obj is None:
